@@ -10,7 +10,7 @@ import re
 import time
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -37,14 +37,23 @@ def scrape_dependents(
 
     soup = BeautifulSoup(response.content, "html.parser")
     # Navigate through Package toggle if present
-    base_url = urlparse(response.url).hostname or "github.com"
-    options = soup.find_all("a", class_="select-menu-item")
-    links = [link["href"] for link in options] if len(options) > 0 else [response.url]
+    page_url = response.url or "https://github.com"
+    options = soup.select("a.select-menu-item[href]")
+    links = [str(link["href"]) for link in options] or [page_url]
 
     logger.debug(links)
 
     for link in links:
-        yield from _scrape_dependents(f"https://{base_url}/{link}", logger)
+        yield from _scrape_dependents(_resolve_dependents_link(page_url, link), logger)
+
+
+def _resolve_dependents_link(page_url: str, link: str) -> str:
+    url = urljoin(page_url, link)
+    page = urlparse(page_url)
+    destination = urlparse(url)
+    if (destination.scheme, destination.netloc) != (page.scheme, page.netloc):
+        raise ValueError("A GitHub dependents link must stay on the same server.")
+    return url
 
 
 def _scrape_dependents(url: str, logger: logging.Logger) -> Iterable[dict[str, Any]]:
@@ -88,13 +97,16 @@ def _scrape_dependents(url: str, logger: logging.Logger) -> Iterable[dict[str, A
         # next page?
         try:
             next_link: Tag = soup.select(".paginate-container")[0].find_all(
-                "a", text="Next"
+                "a", string="Next"
             )[0]
         except IndexError:
             break
         if next_link is not None:
             href = next_link["href"]
-            url = str(href if not isinstance(href, list) else href[0])
+            url = _resolve_dependents_link(
+                response.url or url,
+                str(href if not isinstance(href, list) else href[0]),
+            )
             time.sleep(1)
         else:
             url = ""  # type: ignore[unreachable]
