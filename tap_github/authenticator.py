@@ -16,6 +16,8 @@ import requests.exceptions
 import requests.models
 from singer_sdk.authenticators import APIAuthenticatorBase
 
+from tap_github.urls import GITHUB_API_BASE_URL, api_base_url
+
 if TYPE_CHECKING:
     from singer_sdk.streams import RESTStream
 
@@ -38,9 +40,12 @@ class TokenManager:
         token: str | None,
         rate_limit_buffer: int | None = None,
         logger: Any | None = None,  # noqa: ANN401
+        *,
+        api_url_base: str = GITHUB_API_BASE_URL,
     ) -> None:
         """Init TokenManager info."""
         self.token = token
+        self.api_url_base = api_url_base
         self.rate_limit = self.DEFAULT_RATE_LIMIT
         self.rate_limit_remaining = self.DEFAULT_RATE_LIMIT
         self.rate_limit_reset: datetime | None = None
@@ -80,7 +85,7 @@ class TokenManager:
 
         try:
             response = requests.get(
-                url="https://api.github.com/rate_limit",
+                url=f"{self.api_url_base}/rate_limit",
                 headers={
                     "Authorization": f"token {self.token}",
                 },
@@ -161,6 +166,8 @@ def generate_app_access_token(
     github_app_id: str,
     github_private_key: str,
     github_installation_id: str | None = None,
+    *,
+    api_url_base: str = GITHUB_API_BASE_URL,
 ) -> tuple[str, datetime]:
     produced_at = datetime.now(tz=timezone.utc)
     jwt_token = generate_jwt_token(github_app_id, github_private_key)
@@ -169,7 +176,7 @@ def generate_app_access_token(
 
     if github_installation_id is None:
         list_installations_resp = requests.get(
-            url="https://api.github.com/app/installations", headers=headers
+            url=f"{api_url_base}/app/installations", headers=headers
         )
         list_installations_resp.raise_for_status()
         list_installations = list_installations_resp.json()
@@ -179,7 +186,7 @@ def generate_app_access_token(
 
         github_installation_id = choice(list_installations)["id"]
 
-    url = f"https://api.github.com/app/installations/{github_installation_id}/access_tokens"
+    url = f"{api_url_base}/app/installations/{github_installation_id}/access_tokens"
     resp = requests.post(url, headers=headers)
 
     if resp.status_code != 201:
@@ -235,7 +242,10 @@ class AppTokenManager(TokenManager):
             )
 
         self.token, self.token_expires_at = generate_app_access_token(
-            self.github_app_id, self.github_private_key, self.github_installation_id
+            self.github_app_id,
+            self.github_private_key,
+            self.github_installation_id,
+            api_url_base=self.api_url_base,
         )
 
         # Check if the token isn't valid.  If not, overwrite it with None
@@ -318,6 +328,7 @@ class GitHubTokenAuthenticator(APIAuthenticatorBase):
             token_manager = PersonalTokenManager(
                 token,
                 rate_limit_buffer=self.rate_limit_buffer,
+                api_url_base=self.api_url_base,
             )
             if token_manager.is_valid_token():
                 personal_token_managers.append(token_manager)
@@ -417,6 +428,7 @@ class GitHubTokenAuthenticator(APIAuthenticatorBase):
                         app_key,
                         rate_limit_buffer=self.rate_limit_buffer,
                         expiry_time_buffer=self.expiry_time_buffer,
+                        api_url_base=self.api_url_base,
                     )
                     if app_token_manager.is_valid_token():
                         token_managers[org].append(app_token_manager)
@@ -477,6 +489,7 @@ class GitHubTokenAuthenticator(APIAuthenticatorBase):
         auth_app_keys: list[str] | None = None,
         org_auth_app_keys: dict[str, list[str]] | None = None,
         org_auth_tokens: list[dict[str, str]] | None = None,
+        api_url_base: str = GITHUB_API_BASE_URL,
     ) -> None:
         """Init authenticator.
 
@@ -493,11 +506,13 @@ class GitHubTokenAuthenticator(APIAuthenticatorBase):
                 organization names to lists of app keys.
             org_auth_tokens: Organization-specific personal access tokens. List of
                 objects with `org` and `token`.
+            api_url_base: Base URL for token and rate-limit API requests.
         """
         super().__init__()
         self.rate_limit_buffer = rate_limit_buffer
         self.expiry_time_buffer = expiry_time_buffer
         self.auth_token = auth_token
+        self.api_url_base = api_url_base
         self.additional_auth_tokens = additional_auth_tokens
         self.auth_app_keys = auth_app_keys
         self.org_auth_app_keys = org_auth_app_keys
@@ -528,6 +543,7 @@ class GitHubTokenAuthenticator(APIAuthenticatorBase):
             auth_app_keys=stream.config.get("auth_app_keys"),
             org_auth_app_keys=stream.config.get("org_auth_app_keys"),
             org_auth_tokens=stream.config.get("org_auth_tokens"),
+            api_url_base=api_base_url(stream.config),
         )
 
     def set_organization(self, org: str) -> None:

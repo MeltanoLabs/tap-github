@@ -4,6 +4,12 @@
 
 Built with the [Singer SDK](https://gitlab.com/meltano/singer-sdk).
 
+## GitHub Enterprise Server
+
+Set `api_url_base` to the REST API base for your instance, for example
+`https://github.example.com/api/v3`. Use a token or GitHub App configured on that
+instance. GraphQL streams use `https://github.example.com/api/graphql`.
+
 ## Installation
 
 ```bash

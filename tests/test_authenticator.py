@@ -416,7 +416,7 @@ class TestGitHubTokenAuthenticator:
             assert sorted({tm.token for tm in all_tokens}) == ["gt1", "gt2"]
 
     def test_config_app_keys(self, mock_stream):
-        def generate_token_mock(app_id, private_key, installation_id):
+        def generate_token_mock(app_id, private_key, installation_id, *, api_url_base):
             return (f"installationtokenfor{app_id}", MagicMock())
 
         with (
@@ -707,7 +707,9 @@ class TestGitHubTokenAuthenticator:
                 }
             )
 
-            def mock_generate_token(app_id, private_key, installation_id):
+            def mock_generate_token(
+                app_id, private_key, installation_id, *, api_url_base
+            ):
                 return (f"token_for_{app_id}", MagicMock())
 
             with patch(
@@ -1203,7 +1205,9 @@ class TestGitHubTokenAuthenticator:
                 }
             )
 
-            def mock_generate_token(app_id, private_key, installation_id):
+            def mock_generate_token(
+                app_id, private_key, installation_id, *, api_url_base
+            ):
                 return (f"token_for_{app_id}", MagicMock())
 
             with patch(

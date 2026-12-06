@@ -41,6 +41,11 @@ class TapGitHub(Tap):
             description="User agent to use for API requests.",
         ),
         th.Property("metrics_log_level", th.StringType),
+        th.Property(
+            "api_url_base",
+            th.StringType,
+            description="GitHub REST API base URL, such as https://github.example.com/api/v3.",
+        ),
         # Authentication options
         th.Property(
             "auth_token",

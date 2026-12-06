@@ -3230,9 +3230,7 @@ class ExtraMetricsStream(GitHubRestStream):
 
     @property
     def url_base(self) -> str:
-        return self.config.get("api_url_base", self.DEFAULT_API_BASE_URL).replace(
-            "api.", ""
-        )
+        return self._website_url
 
     def parse_response(self, response: requests.Response) -> Iterable[dict]:
         """Parse the repository main page to extract extra metrics."""
@@ -3282,9 +3280,7 @@ class DependentsStream(GitHubRestStream):
 
     @property
     def url_base(self) -> str:
-        return self.config.get("api_url_base", self.DEFAULT_API_BASE_URL).replace(
-            "api.", ""
-        )
+        return self._website_url
 
     def parse_response(self, response: requests.Response) -> Iterable[dict]:
         """Get the response for the first page and scrape results, potentially iterating through pages."""  # noqa: E501

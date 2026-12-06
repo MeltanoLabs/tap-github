@@ -16,6 +16,7 @@ from singer_sdk.pagination import BaseAPIPaginator
 from singer_sdk.streams import GraphQLStream, RESTStream
 
 from tap_github.authenticator import GitHubTokenAuthenticator
+from tap_github.urls import GITHUB_API_BASE_URL, api_base_url
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -218,7 +219,7 @@ class GitHubRestStream(RESTStream):
 
     MAX_PER_PAGE = 100  # GitHub's limit is 100.
     MAX_RESULTS_LIMIT: int | None = None
-    DEFAULT_API_BASE_URL = "https://api.github.com"
+    DEFAULT_API_BASE_URL = GITHUB_API_BASE_URL
     LOG_REQUEST_METRIC_URLS = True
 
     # GitHub is missing the "since" parameter on a few endpoints
@@ -240,7 +241,14 @@ class GitHubRestStream(RESTStream):
 
     @property
     def url_base(self) -> str:
-        return self.config.get("api_url_base", self.DEFAULT_API_BASE_URL)
+        return api_base_url(self.config, self.DEFAULT_API_BASE_URL)
+
+    @property
+    def _website_url(self) -> str:
+        base_url = api_base_url(self.config, self.DEFAULT_API_BASE_URL)
+        if base_url.endswith("/api/v3"):
+            return base_url.removesuffix("/api/v3")
+        return base_url.replace("api.", "")
 
     primary_keys: Sequence[str] = ("id",)
     replication_key: str | None = None
@@ -531,7 +539,10 @@ class GitHubGraphqlStream(GraphQLStream, GitHubRestStream):
 
     @property
     def url_base(self) -> str:
-        return f"{self.config.get('api_url_base', self.DEFAULT_API_BASE_URL)}/graphql"
+        base_url = api_base_url(self.config, self.DEFAULT_API_BASE_URL)
+        if base_url.endswith("/api/v3"):
+            base_url = base_url.removesuffix("/v3")
+        return f"{base_url}/graphql"
 
     # the jsonpath under which to fetch the list of records from the graphql response
     query_jsonpath: str = "$.data"
