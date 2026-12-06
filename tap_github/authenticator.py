@@ -621,6 +621,12 @@ class GitHubTokenAuthenticator(APIAuthenticatorBase):
                     shuffle(other_org_tokens)
                     candidates.extend(other_org_tokens)
 
+        if not candidates:
+            raise RuntimeError(
+                "No validated GitHub access token is available to retry. "
+                "Configure a valid token or check the token validation warnings."
+            )
+
         # Try to find a token with remaining capacity
         for token_manager in candidates:
             if (
