@@ -10,7 +10,7 @@ import re
 import time
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
-from urllib.parse import urlparse
+from urllib.parse import urljoin
 
 import requests
 
@@ -36,15 +36,18 @@ def scrape_dependents(
     logger = logger or logging.getLogger("scraping")
 
     soup = BeautifulSoup(response.content, "html.parser")
-    # Navigate through Package toggle if present
-    base_url = urlparse(response.url).hostname or "github.com"
-    options = soup.find_all("a", class_="select-menu-item")
-    links = [link["href"] for link in options] if len(options) > 0 else [response.url]
+    # Navigate through the package selector when the dependency graph has one.
+    options = soup.select("a.select-menu-item[href]")
+    if not options:
+        yield from _scrape_dependents(response.url, logger)
+        return
 
-    logger.debug(links)
-
-    for link in links:
-        yield from _scrape_dependents(f"https://{base_url}/{link}", logger)
+    for option in options:
+        href = option["href"]
+        yield from _scrape_dependents(
+            urljoin(response.url, href if isinstance(href, str) else href[0]),
+            logger,
+        )
 
 
 def _scrape_dependents(url: str, logger: logging.Logger) -> Iterable[dict[str, Any]]:
