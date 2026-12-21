@@ -1729,6 +1729,73 @@ class PullRequestCommitDiffsStream(GitHubDiffStream):
     ).to_dict()
 
 
+class PullRequestFilesStream(GitHubGraphqlStream):
+    """
+    Defines pull_request_files stream fetching the files changed in each pull request.
+
+    Files are re-extracted whenever the parent pull request is updated.
+    """
+
+    name = "pull_request_files"
+    query_jsonpath = "$.data.repository.pullRequest.files.nodes.[*]"
+    primary_keys: Sequence[str] = ("pull_id", "path")
+    parent_stream_type = PullRequestsStream
+    ignore_parent_replication_key = False
+    state_partitioning_keys: Sequence[str] | None = ("repo", "org")
+
+    def post_process(self, row: dict, context: Context | None = None) -> dict:
+        row = super().post_process(row, context)
+        if context is not None:
+            row["org"] = context["org"]
+            row["repo"] = context["repo"]
+            row["repo_id"] = context["repo_id"]
+            row["pull_number"] = context["pull_number"]
+            row["pull_id"] = context["pull_id"]
+        return row
+
+    @property
+    def query(self) -> str:
+        """Return dynamic GraphQL query."""
+        return """
+          query pullRequestFiles($repo: String!, $org: String!, $pull_number: Int!, $nextPageCursor_0: String) {
+            repository(name: $repo, owner: $org) {
+              pullRequest(number: $pull_number) {
+                files(first: 100, after: $nextPageCursor_0) {
+                  pageInfo {
+                    hasNextPage_0: hasNextPage
+                    startCursor_0: startCursor
+                    endCursor_0: endCursor
+                  }
+                  nodes {
+                    path
+                    additions
+                    deletions
+                    change_type: changeType
+                  }
+                }
+              }
+            }
+            rateLimit {
+              cost
+            }
+          }
+        """  # noqa: E501
+
+    schema = th.PropertiesList(
+        # Parent keys
+        th.Property("org", th.StringType),
+        th.Property("repo", th.StringType),
+        th.Property("repo_id", th.IntegerType),
+        th.Property("pull_number", th.IntegerType),
+        th.Property("pull_id", th.IntegerType),
+        # Changed file
+        th.Property("path", th.StringType),
+        th.Property("additions", th.IntegerType),
+        th.Property("deletions", th.IntegerType),
+        th.Property("change_type", th.StringType),
+    ).to_dict()
+
+
 class ReviewsStream(GitHubRestStream):
     name = "reviews"
     path = "/repos/{org}/{repo}/pulls/{pull_number}/reviews"
