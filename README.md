@@ -124,7 +124,7 @@ You can easily run `tap-github` by itself or in a pipeline using [Meltano](www.m
 | Repository: Metadata (always granted) | `repositories`, `events`, `languages`, `collaborators`, `commit_comments`, `contributors`, `anonymous_contributors`, `stats_contributors`, `tags`, `custom_properties` |
 | Repository: Contents | `readme`, `readme_html`, `community_profile`, `releases`, `commits`, `commit_diffs`, `pull_request_commit_diffs`, `branches` |
 | Repository: Issues | `issues`, `issue_events`, and with Pull requests: `milestones`, `assignees`, `issue_comments`, `labels` |
-| Repository: Pull requests | `pull_requests`, `pull_request_commits`, `pull_request_diffs`, `reviews`, `review_comments`, `review_comment_reactions` |
+| Repository: Pull requests | `pull_requests`, `pull_request_commits`, `pull_request_diffs`, `pull_request_files`, `reviews`, `review_comments`, `review_comment_reactions` |
 | Repository: Actions | `workflows`, `workflow_runs`, `workflow_run_jobs` |
 | Repository: Deployments | `deployments`, `deployment_statuses` |
 | Repository: Discussions | `discussion_categories`, `discussions`, `discussion_comments`, `discussion_comment_replies` |
