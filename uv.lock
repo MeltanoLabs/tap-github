@@ -10,8 +10,6 @@ resolution-markers = [
 
 [options]
 prerelease-mode = "allow"
-exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
-exclude-newer-span = "-P7D"
 
 [[package]]
 name = "ast-serialize"
@@ -122,14 +120,14 @@ wheels = [
 
 [[package]]
 name = "backports-httpmethod"
-version = "0.2.2"
+version = "1.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "backports-strenum", marker = "python_full_version < '3.11'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ae/5d/a03be32c1659ae423bb9c15bffac7507de93b93a6a2f5b4076603e65ac08/backports_httpmethod-0.2.2.tar.gz", hash = "sha256:df62439b80a958f62c52bf5d8332587fd4198bdc4afea41d550083f503e669ec", size = 6502, upload-time = "2026-07-11T06:37:01.641Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/99/fc/1d2f05e00fc677c6355f45f1502b7f2d9bc5eaafdeee350d5b825aee2958/backports_httpmethod-1.0.0.tar.gz", hash = "sha256:46191a27cdb46b94607d1bdf1570281a971946df9c30951a079f38bd1af07e1a", size = 8935, upload-time = "2026-12-16T20:17:26.454Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b2/75/3afabbc67d9eebea3bf37d49bac9025c0e0df78576124a83fc4a98fd052c/backports_httpmethod-0.2.2-py3-none-any.whl", hash = "sha256:05c738c1da22a8d771a4429594faef014427ad65583c1ededc97c9ea11371cf1", size = 3777, upload-time = "2026-07-11T06:37:00.424Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/60/e85b7c22ca3a027980a72ada1fef1db87688008602ac0a2131f72719c0ba/backports_httpmethod-1.0.0-py3-none-any.whl", hash = "sha256:f712552848cd291f0cbc2c78712f6add6d785c046db0279c680082fb4e470683", size = 5774, upload-time = "2026-12-16T20:17:25.468Z" },
 ]
 
 [[package]]
