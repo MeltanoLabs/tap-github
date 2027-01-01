@@ -38,7 +38,7 @@ dependencies = [
     "PyJWT~=2.15",
     "python-dateutil~=3.0",
     "requests~=2.34.0",
-    "singer-sdk~=0.54.9",
+    "singer-sdk>=0.54.9,<0.56.0",
 ]
 
 [project.urls]

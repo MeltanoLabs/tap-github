@@ -10,8 +10,6 @@ resolution-markers = [
 
 [options]
 prerelease-mode = "allow"
-exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
-exclude-newer-span = "-P7D"
 
 [[package]]
 name = "ast-serialize"
@@ -852,7 +850,7 @@ requires-dist = [
     { name = "pyjwt", specifier = "~=2.15" },
     { name = "python-dateutil", specifier = "~=3.0" },
     { name = "requests", specifier = "~=2.34.0" },
-    { name = "singer-sdk", specifier = "~=0.54.9" },
+    { name = "singer-sdk", specifier = ">=0.54.9,<0.56.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -1626,7 +1624,7 @@ wheels = [
 
 [[package]]
 name = "singer-sdk"
-version = "0.54.9"
+version = "0.55.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "backports-datetime-fromisoformat", marker = "python_full_version < '3.11'" },
@@ -1652,9 +1650,9 @@ dependencies = [
     { name = "universal-pathlib" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c1/60/ea8f20e03a6f8c2ff78c5b020ce47a3a3130d5f79603eaa8d22d4095f3bf/singer_sdk-0.54.9.tar.gz", hash = "sha256:09ef3b5974ba012a96f7821bd2ced917a525f0586a39f379a774b48453de9539", size = 1383287, upload-time = "2026-10-19T16:55:43.698Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/04/ef541615766833ba5eba4058618f7429e5c8374469a4b10370e8fea03339/singer_sdk-0.55.0.tar.gz", hash = "sha256:519e198bb4f6c2301347bdbacb4c65a7ced11051ccdbb697265555741d123b84", size = 1443009, upload-time = "2026-12-24T12:54:24.379Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5b/84/28d08253041612525f49bae1bd1dba48535aa457059c1f89360593dbaa5f/singer_sdk-0.54.9-py3-none-any.whl", hash = "sha256:e931af59bcc36e9f1c6c985b1590c72f92e0acfd3226ccdfee6e68cbdb4794be", size = 218385, upload-time = "2026-10-19T16:55:41.793Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/42/afb05e19516cf288853c2acdb5db41bb52772d88576a9a9d47ef3d3aeaff/singer_sdk-0.55.0-py3-none-any.whl", hash = "sha256:6a1c31253bfa08c98742ee3fe73322c97165b62f7767b35a2f130bd784ac148d", size = 240618, upload-time = "2026-12-24T12:54:22.921Z" },
 ]
 
 [[package]]
